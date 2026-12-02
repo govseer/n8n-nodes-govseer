@@ -132,13 +132,13 @@ export class Govseer implements INodeType {
 				default: 'getAll',
 			},
 			{
-				displayName: 'Input Binary Field',
+				displayName: 'Input Binary Field(s)',
 				name: 'binaryPropertyName',
 				type: 'string',
 				default: 'data',
 				required: true,
 				displayOptions: { show: { resource: ['sheet'], operation: SHEET_OPS } },
-				description: 'The binary field holding the safety data sheet (PDF)',
+				description: 'The binary field holding the safety data sheet: a PDF or Word (.docx) file, or one photo of a page (JPEG, PNG, WebP or HEIC). For a sheet photographed page by page, list its fields in page order, separated by commas (up to 20).',
 			},
 			{
 				displayName: 'Label Languages',
@@ -236,9 +236,17 @@ export class Govseer implements INodeType {
 					if (products.length) qs.products = products.join(',');
 					options = { method: 'GET', url: `${BASE_URL}/api/v1/upcoming-rules`, qs, json: true };
 				} else {
-					const field = this.getNodeParameter('binaryPropertyName', i) as string;
-					this.helpers.assertBinaryData(i, field);
-					const pdf = await this.helpers.getBinaryDataBuffer(i, field);
+					const fields = (this.getNodeParameter('binaryPropertyName', i) as string).split(',').map((f) => f.trim()).filter(Boolean);
+					if (!fields.length) throw new NodeOperationError(this.getNode(), 'Name the binary field holding the sheet', { itemIndex: i });
+					if (fields.length > 20) throw new NodeOperationError(this.getNode(), 'A sheet can have up to 20 page photos', { itemIndex: i });
+					const files: Buffer[] = [];
+					for (const field of fields) {
+						this.helpers.assertBinaryData(i, field);
+						files.push(await this.helpers.getBinaryDataBuffer(i, field));
+					}
+					// The API reads the file type from the bytes; several page photos go as JSON.
+					const body = files.length === 1 ? files[0] : JSON.stringify({ files: files.map((f) => f.toString('base64')) });
+					const contentType = files.length === 1 ? 'application/octet-stream' : 'application/json';
 					const qs: IDataObject = {};
 					let path: string;
 					if (operation === 'getLabel') {
@@ -266,8 +274,8 @@ export class Govseer implements INodeType {
 						method: 'POST',
 						url: `${BASE_URL}${path}`,
 						qs,
-						body: pdf,
-						headers: { 'Content-Type': 'application/pdf' },
+						body,
+						headers: { 'Content-Type': contentType },
 						json: false,
 					};
 				}
