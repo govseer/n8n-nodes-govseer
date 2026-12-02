@@ -1,6 +1,6 @@
 # n8n-nodes-govseer
 
-The [Govseer](https://govseer.com) node for [n8n](https://n8n.io). Send a safety data sheet (PDF) and get back what a seller needs from it, each answer citing the rule it comes from.
+The [Govseer](https://govseer.com) node for [n8n](https://n8n.io). Send a safety data sheet (PDF, Word or page photos) and get back what a seller needs from it, each answer citing the rule it comes from.
 
 [Installation](#installation) · [Operations](#operations) · [Credentials](#credentials) · [Usage](#usage) · [Resources](#resources)
 
@@ -33,7 +33,7 @@ A free plan is available. Plans and limits: [govseer.com/docs/api](https://govse
 
 ## Usage
 
-The sheet operations read a safety data sheet (PDF) from a binary field (by default `data`), for example from an HTTP Request, Google Drive or email trigger node. Each sheet counts once against your monthly allowance, whatever the number of languages. Sheets are read once and not stored.
+The sheet operations read a safety data sheet from a binary field (by default `data`): a PDF or Word (.docx) file, or one photo of a page (JPEG, PNG, WebP or HEIC). For a sheet photographed page by page, list its binary fields in page order, separated by commas (up to 20), for example from an HTTP Request, Google Drive or email trigger node. Each sheet counts once against your monthly allowance, whatever the number of languages. Sheets are read once and not stored.
 
 The node can also be used as a tool by an AI Agent node.
 
